@@ -7,7 +7,7 @@
   <parent>
     <groupId>gov.nasa.jpl.ammos.kmc</groupId>
     <artifactId>asec-kmc</artifactId>
-    <version>4.0.0</version>
+    <version>4.1.0</version>
     <relativePath>../../../pom.xml</relativePath>
   </parent>
 
@@ -15,7 +15,7 @@
   <groupId>gov.nasa.jpl.ammos.asec.kmc</groupId>
   <artifactId>KmcSdlsJNI</artifactId>
   <packaging>jar</packaging>
-  <!-- version inherited from parent (4.0.0); do NOT hard-code it here -->
+  <!-- version inherited from parent (4.1.0); do NOT hard-code it here -->
 
   <properties>
     <maven.compiler.release>17</maven.compiler.release>
