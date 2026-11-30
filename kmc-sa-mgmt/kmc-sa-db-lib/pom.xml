@@ -29,13 +29,13 @@
 
     <artifactId>kmc-sa-db-lib</artifactId>
     <packaging>jar</packaging>
-    <version>4.0.0</version>
+    <version>4.1.0</version>
     <name>DCS SA DB Library</name>
 
     <parent>
         <artifactId>kmc-sa-mgmt</artifactId>
         <groupId>gov.nasa.jpl.ammos.kmc</groupId>
-        <version>4.0.0</version>
+        <version>4.1.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 

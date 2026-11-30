@@ -5,11 +5,11 @@
     <parent>
         <groupId>gov.nasa.jpl.ammos.kmc</groupId>
         <artifactId>asec-kmc</artifactId>
-        <version>4.0.0</version>
+        <version>4.1.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
     <artifactId>kmc-sdls-service</artifactId>
-    <version>4.0.0</version>
+    <version>4.1.0</version>
     <name>kmc-sdls-service</name>
     <description>DCS SDLS REST Service</description>
     <properties>

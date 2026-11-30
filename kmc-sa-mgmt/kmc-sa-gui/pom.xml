@@ -31,14 +31,14 @@
     <parent>
         <artifactId>kmc-sa-mgmt</artifactId>
         <groupId>gov.nasa.jpl.ammos.kmc</groupId>
-        <version>4.0.0</version>
+        <version>4.1.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
     <groupId>groupId</groupId>
     <artifactId>kmc-sa-gui</artifactId>
     <name>DCS SA GUI Server and Frontend</name>
-    <version>4.0.0</version>
+    <version>4.1.0</version>
     <packaging>jar</packaging>
 
     <properties>
