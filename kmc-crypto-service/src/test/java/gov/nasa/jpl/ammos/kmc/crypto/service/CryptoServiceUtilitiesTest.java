@@ -1,6 +1,7 @@
 package gov.nasa.jpl.ammos.kmc.crypto.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.io.IOException;
 
@@ -36,5 +37,17 @@ public class CryptoServiceUtilitiesTest {
         Status status = CryptoServiceUtilities.failureStatus(400, "missing metadata.", null);
         assertEquals(gson.toJson(new Status(400, "missing metadata.")), gson.toJson(status));
         assertEquals("{\"httpCode\":400,\"reason\":\"missing metadata.\"}", gson.toJson(status));
+    }
+
+    @Test
+    public void forLogReplacesLineBreaks() {
+        // a keyRef that tries to add a forged audit line
+        String msg = "keyRef does not exist: foo\r\n2026-11-30 INFO User obtained key secret/master from KMS.";
+        assertEquals("keyRef does not exist: foo_2026-11-30 INFO User obtained key secret/master from KMS.",
+                CryptoServiceUtilities.forLog(msg));
+        assertEquals("a_b_c_d", CryptoServiceUtilities.forLog("a\nb\rc d"));
+        assertEquals("keyRef does not exist: kmc/test/AES256",
+                CryptoServiceUtilities.forLog("keyRef does not exist: kmc/test/AES256"));
+        assertNull(CryptoServiceUtilities.forLog(null));
     }
 }

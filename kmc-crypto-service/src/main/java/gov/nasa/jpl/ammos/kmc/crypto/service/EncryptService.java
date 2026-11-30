@@ -225,9 +225,10 @@ public class EncryptService extends HttpServlet {
 
     private void failureResponse(final HttpServletResponse response, final int errorCode, final String msg,
             final Throwable cause) throws IOException {
-        audit.info("EncryptService: Failure response: code " + errorCode + ", error: " + msg);
+        String logMsg = CryptoServiceUtilities.forLog(msg);
+        audit.info("EncryptService: Failure response: code " + errorCode + ", error: " + logMsg);
         // a null cause is ignored; otherwise the full cause chain is logged
-        logger.error("failureResponse() HTTP code: {}, {}", errorCode, msg, cause);
+        logger.error("failureResponse() HTTP code: {}, {}", errorCode, logMsg, cause);
         Status status = CryptoServiceUtilities.failureStatus(errorCode, msg, cause);
         CryptoServiceResponse res = new CryptoServiceResponse(status, null);
         response.setStatus(errorCode);

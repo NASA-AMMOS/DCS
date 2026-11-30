@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import javax.crypto.AEADBadTagException;
@@ -90,25 +91,29 @@ public final class KmcCryptoFailures {
         return false;
     }
 
+    /**
+     * Root cause of each Java exception, checked in this order, so a subclass must come before
+     * its superclass: AEADBadTagException is a subclass of BadPaddingException.
+     */
+    private static final List<Map.Entry<Class<? extends Throwable>, KmcCryptoRootCause>> JAVA_EXCEPTION_CAUSES =
+            List.of(
+                    Map.entry(AEADBadTagException.class, KmcCryptoRootCause.AUTH_TAG_MISMATCH),
+                    Map.entry(BadPaddingException.class, KmcCryptoRootCause.BAD_PADDING),
+                    Map.entry(IllegalBlockSizeException.class, KmcCryptoRootCause.ILLEGAL_BLOCK_SIZE),
+                    Map.entry(InvalidKeyException.class, KmcCryptoRootCause.INVALID_KEY),
+                    Map.entry(InvalidAlgorithmParameterException.class, KmcCryptoRootCause.INVALID_ALGORITHM_PARAMETER),
+                    Map.entry(NoSuchAlgorithmException.class, KmcCryptoRootCause.UNSUPPORTED_ALGORITHM),
+                    Map.entry(NoSuchPaddingException.class, KmcCryptoRootCause.UNSUPPORTED_ALGORITHM),
+                    Map.entry(SocketException.class, KmcCryptoRootCause.KMS_UNREACHABLE),
+                    Map.entry(SocketTimeoutException.class, KmcCryptoRootCause.KMS_UNREACHABLE),
+                    Map.entry(UnknownHostException.class, KmcCryptoRootCause.KMS_UNREACHABLE),
+                    Map.entry(NumberFormatException.class, KmcCryptoRootCause.INVALID_INPUT));
+
     private static KmcCryptoRootCause fromJavaException(final Throwable t) {
-        // AEADBadTagException is a subclass of BadPaddingException, so it must be checked first
-        if (t instanceof AEADBadTagException) {
-            return KmcCryptoRootCause.AUTH_TAG_MISMATCH;
-        } else if (t instanceof BadPaddingException) {
-            return KmcCryptoRootCause.BAD_PADDING;
-        } else if (t instanceof IllegalBlockSizeException) {
-            return KmcCryptoRootCause.ILLEGAL_BLOCK_SIZE;
-        } else if (t instanceof InvalidKeyException) {
-            return KmcCryptoRootCause.INVALID_KEY;
-        } else if (t instanceof InvalidAlgorithmParameterException) {
-            return KmcCryptoRootCause.INVALID_ALGORITHM_PARAMETER;
-        } else if (t instanceof NoSuchAlgorithmException || t instanceof NoSuchPaddingException) {
-            return KmcCryptoRootCause.UNSUPPORTED_ALGORITHM;
-        } else if (t instanceof SocketException || t instanceof SocketTimeoutException
-                || t instanceof UnknownHostException) {
-            return KmcCryptoRootCause.KMS_UNREACHABLE;
-        } else if (t instanceof NumberFormatException) {
-            return KmcCryptoRootCause.INVALID_INPUT;
+        for (Map.Entry<Class<? extends Throwable>, KmcCryptoRootCause> entry : JAVA_EXCEPTION_CAUSES) {
+            if (entry.getKey().isInstance(t)) {
+                return entry.getValue();
+            }
         }
         return null;
     }

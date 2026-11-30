@@ -106,9 +106,10 @@ public class CryptoKeyService extends HttpServlet {
 
     private void failureResponse(final HttpServletResponse response, final int errorCode, final String msg,
             final Throwable cause) throws IOException {
-        audit.info("CryptoKeyService: Failure response: code " + errorCode + ", error: " + msg);
+        String logMsg = CryptoServiceUtilities.forLog(msg);
+        audit.info("CryptoKeyService: Failure response: code " + errorCode + ", error: " + logMsg);
         // a null cause is ignored; otherwise the full cause chain is logged
-        logger.error(msg, cause);
+        logger.error(logMsg, cause);
         Status status = CryptoServiceUtilities.failureStatus(errorCode, msg, cause);
         CryptoKeyServiceResponse res = new CryptoKeyServiceResponse(status);
         response.setStatus(errorCode);

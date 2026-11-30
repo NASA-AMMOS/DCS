@@ -47,6 +47,18 @@ public final class CryptoServiceUtilities {
         return KmcCryptoFailures.isNoKeySource(cause);
     }
 
+    /**
+     * Makes a message safe to log by replacing its line breaks, so that a request value in the
+     * message cannot start a forged log entry.
+     * @param msg  Message to log, which may contain request values, or null.
+     * @return the message with each line break (\n, \r, \r\n and the other Unicode line breaks)
+     *         replaced by an underscore.
+     */
+    public static String forLog(final String msg) {
+        // CodeQL recognizes "\\R" as removing line breaks; a character class such as "[\r\n]" it does not
+        return msg == null ? null : msg.replaceAll("\\R", "_");
+    }
+
     public static final void logRequestParameters(Logger logger, Logger audit, HttpServletRequest request) {
         boolean first = true;
         String name;
