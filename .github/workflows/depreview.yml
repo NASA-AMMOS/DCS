@@ -28,4 +28,5 @@ jobs:
         with:
           fail-on-severity: moderate
           comment-summary-in-pr: always
-          allow-dependencies-licenses: 'pkg:githubactions/actions/checkout, pkg:githubactions/actions/setup-java'
+          retry-on-snapshot-warnings: true
+          allow-dependencies-licenses: 'pkg:githubactions/actions/checkout, pkg:githubactions/actions/setup-java, pkg:githubactions/github/codeql-action/init, pkg:githubactions/github/codeql-action/analyze'
