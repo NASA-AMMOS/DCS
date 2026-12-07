@@ -19,6 +19,15 @@ import sys
 from abc import abstractmethod, ABC
 from dataclasses import dataclass, field
 
+# Find the DCS SDLS Client in this install when PYTHONPATH does not provide it: the app is
+# <prefix>/test/bin/kmc_sdls_test_app.py and the client is in <prefix>/lib/pythonX.Y/site-packages,
+# built for the Python running the app.  It goes last, so PYTHONPATH still takes precedence.
+_install_site_packages = os.path.normpath(os.path.join(
+    os.path.dirname(os.path.realpath(__file__)), "..", "..", "lib",
+    "python%d.%d" % sys.version_info[:2], "site-packages"))
+if os.path.isdir(_install_site_packages) and _install_site_packages not in sys.path:
+    sys.path.append(_install_site_packages)
+
 # Import the DCS SDLS Client
 from gov.nasa.jpl.ammos.kmc.sdlsclient import KmcSdlsClient
 
