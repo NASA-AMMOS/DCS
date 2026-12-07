@@ -50,4 +50,10 @@ public class CryptoServiceUtilitiesTest {
                 CryptoServiceUtilities.forLog("keyRef does not exist: kmc/test/AES256"));
         assertNull(CryptoServiceUtilities.forLog(null));
     }
+
+    @Test
+    public void forLogReplacesOtherControlCharacters() {
+        assertEquals("a_b_c_d", CryptoServiceUtilities.forLog("a\tb\u001bc\u0000d"));
+        assertEquals("a_b_c_d", CryptoServiceUtilities.forLog("a\u0085b\u2028c\u2029d"));
+    }
 }

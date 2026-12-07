@@ -97,7 +97,7 @@ public class DecryptService extends HttpServlet {
             failureResponse(response, HttpServletResponse.SC_BAD_REQUEST, msg);
             return;
         }
-        logger.debug("DecryptService: metadata = {}", metadata);
+        logger.debug("DecryptService: metadata = {}", CryptoServiceUtilities.forLog(metadata));
 
         // Read the ciphertext from request
         InputStream reader = request.getInputStream();
@@ -201,9 +201,10 @@ public class DecryptService extends HttpServlet {
 
     private void failureResponse(final HttpServletResponse response, final int errorCode, final String msg,
             final Throwable cause) throws IOException {
-        audit.info("DecryptService: Failure response: code " + errorCode + ", error: " + msg);
+        String logMsg = CryptoServiceUtilities.forLog(msg);
+        audit.info("DecryptService: Failure response: code " + errorCode + ", error: " + logMsg);
         // a null cause is ignored; otherwise the full cause chain is logged
-        logger.error("HTTP code: {}, {}", errorCode, msg, cause);
+        logger.error("HTTP code: {}, {}", errorCode, logMsg, cause);
         Status status = CryptoServiceUtilities.failureStatus(errorCode, msg, cause);
         CryptoServiceResponse res = new CryptoServiceResponse(status, null);
         response.setStatus(errorCode);

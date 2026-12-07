@@ -83,15 +83,15 @@ public class IcvCreateService extends HttpServlet {
 
         String keyRef = request.getParameter("keyRef");
         if (keyRef != null) {
-            logger.debug("IcvCreateService: keyRef = {}", keyRef);
+            logger.debug("IcvCreateService: keyRef = {}", CryptoServiceUtilities.forLog(keyRef));
         }
         String algorithm = request.getParameter("algorithm");
         if (algorithm != null) {
-            logger.debug("IcvCreateService: algorithm = {}", algorithm);
+            logger.debug("IcvCreateService: algorithm = {}", CryptoServiceUtilities.forLog(algorithm));
         }
         String macLength = request.getParameter("macLength");
         if (macLength != null) {
-            logger.debug("IcvCreateService: macLength = {}", macLength);
+            logger.debug("IcvCreateService: macLength = {}", CryptoServiceUtilities.forLog(macLength));
             try {
                 cryptoManager.setMacLength(macLength);
             } catch (KmcCryptoManagerException e) {
@@ -213,15 +213,15 @@ public class IcvCreateService extends HttpServlet {
 
         try {
             String metadata = icvCreator.createIntegrityCheckValue(bis);
-            logger.debug("metadata = " + metadata);
+            logger.debug("metadata = " + CryptoServiceUtilities.forLog(metadata));
             Status status = new Status(HttpServletResponse.SC_OK, "OK");
             IcvCreateServiceResponse res = new IcvCreateServiceResponse(status, metadata);
-            logger.info("IcvCreateServiceResponse = " + gson.toJson(res));
+            logger.info("IcvCreateServiceResponse = " + CryptoServiceUtilities.forLog(gson.toJson(res)));
             response.setStatus(HttpServletResponse.SC_OK);
             out.print(gson.toJson(res));
             out.flush();
 
-            audit.info("IcvCreateService: User successfully created ICV for data of " + offset + " bytes using keyRef " + keyRef);
+            audit.info("IcvCreateService: User successfully created ICV for data of " + offset + " bytes using keyRef " + CryptoServiceUtilities.forLog(keyRef));
         } catch (KmcCryptoException e) {
             String msg = "IcvCreateService: Exception during ICV Creation.";
             failureResponse(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, msg, e);
