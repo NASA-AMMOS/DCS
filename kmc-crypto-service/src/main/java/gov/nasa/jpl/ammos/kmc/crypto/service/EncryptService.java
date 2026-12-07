@@ -96,20 +96,20 @@ public class EncryptService extends HttpServlet {
             failureResponse(response, HttpServletResponse.SC_BAD_REQUEST, msg);
             return;
         } else {
-            logger.debug("request parameter: keyRef = {}", keyRef);
+            logger.debug("request parameter: keyRef = {}", CryptoServiceUtilities.forLog(keyRef));
         }
         String transformation = request.getParameter("transformation");
         if (transformation != null) {
-            logger.debug("request parameter: EncryptService: transformation = {}", transformation);
+            logger.debug("request parameter: EncryptService: transformation = {}", CryptoServiceUtilities.forLog(transformation));
         }
         String iv = request.getParameter("iv");
         if (iv != null) {
-            logger.debug("request parameter: iv = {}", iv);
+            logger.debug("request parameter: iv = {}", CryptoServiceUtilities.forLog(iv));
         }
         int encryptOffset = 0;
         String encryptOffsetParam = request.getParameter("encryptOffset");
         if (encryptOffsetParam != null) {
-            logger.debug("request parameter: encryptOffset = {}", encryptOffsetParam);
+            logger.debug("request parameter: encryptOffset = {}", CryptoServiceUtilities.forLog(encryptOffsetParam));
             try {
                 encryptOffset = Integer.parseInt(encryptOffsetParam);
             } catch (NumberFormatException e) {
@@ -120,7 +120,7 @@ public class EncryptService extends HttpServlet {
         }
         String macLength = request.getParameter("macLength");
         if (macLength != null) {
-            logger.debug("request parameter: macLength = {}", macLength);
+            logger.debug("request parameter: macLength = {}", CryptoServiceUtilities.forLog(macLength));
             try {
                 cryptoManager.setMacLength(macLength);
             } catch (KmcCryptoManagerException e) {
@@ -197,16 +197,16 @@ public class EncryptService extends HttpServlet {
         }
         try {
             String metadata = encrypter.encrypt(bis, encryptOffset, iv, eos);
-            logger.debug("metadata = {}", metadata);
+            logger.debug("metadata = {}", CryptoServiceUtilities.forLog(metadata));
             byte[] encryptedData = eos.toByteArray();
             Status status = new Status(HttpServletResponse.SC_OK, "OK");
             EncryptServiceResponse res = new EncryptServiceResponse(status, metadata, encryptedData);
             logger.debug("encryptedData size = {}, base64 size = {}", encryptedData.length, res.getBase64Ciphertext().length());
-            logger.trace("EncryptServiceResponse = {}", gson.toJson(res));
+            logger.trace("EncryptServiceResponse = {}", CryptoServiceUtilities.forLog(gson.toJson(res)));
             response.setStatus(HttpServletResponse.SC_OK);
             out.print(gson.toJson(res));
             out.flush();
-            audit.info("EncryptService: User successfully encrypted data of " + offset + " bytes using keyRef " + keyRef);
+            audit.info("EncryptService: User successfully encrypted data of " + offset + " bytes using keyRef " + CryptoServiceUtilities.forLog(keyRef));
         } catch (KmcCryptoException e) {
             String msg = "Exception during encryption.";
             logger.error(msg);

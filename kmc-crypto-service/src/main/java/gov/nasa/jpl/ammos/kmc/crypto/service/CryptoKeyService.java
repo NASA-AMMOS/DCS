@@ -82,7 +82,7 @@ public class CryptoKeyService extends HttpServlet {
             failureResponse(response, HttpServletResponse.SC_BAD_REQUEST, msg);
             return;
         } else {
-            logger.debug("Retrieve key of keyRef = " + keyRef);
+            logger.debug("Retrieve key of keyRef = " + CryptoServiceUtilities.forLog(keyRef));
         }
 
         KmcKey kmcKey = getKey(cryptoManager, keyRef, response);
@@ -92,7 +92,7 @@ public class CryptoKeyService extends HttpServlet {
                 kmcKey.getJavaKeyAlgorithm(), kmcKey.getKeyLength(), kmcKey.getState(), kmcKey.getUsageMask());
             CryptoKeyServiceResponse res = new CryptoKeyServiceResponse(status);
             res.setKeyInfo(keyInfo);
-            logger.debug("CryptoKeyService Response = " + gson.toJson(res));
+            logger.debug("CryptoKeyService Response = " + CryptoServiceUtilities.forLog(gson.toJson(res)));
             response.setStatus(HttpServletResponse.SC_OK);
             out.print(gson.toJson(res));
             out.flush();
@@ -138,7 +138,7 @@ public class CryptoKeyService extends HttpServlet {
                 failureResponse(response, HttpServletResponse.SC_BAD_REQUEST, msg);
                 return null;
             }
-            audit.info("CryptoKeyService: User obtained key " + keyRef + " from KMS.");
+            audit.info("CryptoKeyService: User obtained key " + CryptoServiceUtilities.forLog(keyRef) + " from KMS.");
         } catch (KmcCryptoException e) {
             if (e.getErrorCode() == KmcCryptoErrorCode.CRYPTO_KEY_ERROR) {
                 String msg = "keyRef does not exist: " + keyRef;
@@ -152,7 +152,8 @@ public class CryptoKeyService extends HttpServlet {
             }
             return null;
         }
-        logger.info("CryptoKeyService: retrieved key {} of algorithm {}", keyRef, kmcKey.getKeyAlgorithm());
+        logger.info("CryptoKeyService: retrieved key {} of algorithm {}", CryptoServiceUtilities.forLog(keyRef),
+                kmcKey.getKeyAlgorithm());
         return kmcKey;
     }
 }

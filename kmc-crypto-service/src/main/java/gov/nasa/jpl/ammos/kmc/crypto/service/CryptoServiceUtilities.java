@@ -48,15 +48,15 @@ public final class CryptoServiceUtilities {
     }
 
     /**
-     * Makes a message safe to log by replacing its line breaks, so that a request value in the
-     * message cannot start a forged log entry.
+     * Makes a message safe to log by replacing its line breaks and other control characters, so that a
+     * request value in the message cannot start a forged log entry.
      * @param msg  Message to log, which may contain request values, or null.
-     * @return the message with each line break (\n, \r, \r\n and the other Unicode line breaks)
-     *         replaced by an underscore.
+     * @return the message with each line break (\n, \r, \r\n and the other Unicode line breaks) and each
+     *         other control character (TAB, ESC, NUL, DEL, ...) replaced by an underscore.
      */
     public static String forLog(final String msg) {
         // CodeQL recognizes "\\R" as removing line breaks; a character class such as "[\r\n]" it does not
-        return msg == null ? null : msg.replaceAll("\\R", "_");
+        return msg == null ? null : msg.replaceAll("\\R", "_").replaceAll("\\p{Cntrl}", "_");
     }
 
     public static final void logRequestParameters(Logger logger, Logger audit, HttpServletRequest request) {
@@ -74,8 +74,9 @@ public final class CryptoServiceUtilities {
             }
             message = message + name + "=" + request.getParameterValues(name)[0];
         }
-        logger.info("HTTP Request: " + message);
-        audit.info("User requested service: " + message);
+        String logMsg = forLog(message);
+        logger.info("HTTP Request: " + logMsg);
+        audit.info("User requested service: " + logMsg);
     }
 
     /**

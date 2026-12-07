@@ -81,7 +81,7 @@ public class IcvVerifyService extends HttpServlet {
         CryptoServiceUtilities.logRequestParameters(logger, audit, request);
 
         String metadata = request.getParameter("metadata");
-        logger.debug("IcvVerifyService: metadata = " + metadata);
+        logger.debug("IcvVerifyService: metadata = " + CryptoServiceUtilities.forLog(metadata));
         if (metadata == null) {
             String msg = "IcvVerifyService: missing metadata parameter.";
             failureResponse(response, HttpServletResponse.SC_BAD_REQUEST, msg);
@@ -170,9 +170,10 @@ public class IcvVerifyService extends HttpServlet {
 
     private void failureResponse(final HttpServletResponse response, final int errorCode, final String msg,
             final Throwable cause) throws IOException {
-        audit.info("IcvVerifyService: Failure response: code " + errorCode + ", error: " + msg);
+        String logMsg = CryptoServiceUtilities.forLog(msg);
+        audit.info("IcvVerifyService: Failure response: code " + errorCode + ", error: " + logMsg);
         // a null cause is ignored; otherwise the full cause chain is logged
-        logger.error(msg, cause);
+        logger.error(logMsg, cause);
         Status status = CryptoServiceUtilities.failureStatus(errorCode, msg, cause);
         CryptoServiceResponse res = new CryptoServiceResponse(status, null);
         response.setStatus(errorCode);
