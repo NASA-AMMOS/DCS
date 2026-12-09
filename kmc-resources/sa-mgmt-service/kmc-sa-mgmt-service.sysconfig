@@ -2,7 +2,7 @@
 
 # General environment settings
 CATALINA_PID=__LOGPATH__/kmc-sa-mgmt-service.pid
-JAVA_HOME=/usr/lib/jvm/jre-17-openjdk
+JAVA_HOME=__JAVA_HOME__
 JAVA_OPTS="-server -Djava.awt.headless=true -Dhttps.protocols='TLSv1.2,TLSv1.3' -Djava.security.egd=file:///dev/urandom -Djdk.tls.maxCertificateChainLength=50 -Xms2g -Xmx3g -Dorg.bouncycastle.jca.enable_jks=true"
 
 

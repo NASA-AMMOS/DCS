@@ -37,7 +37,7 @@ DEPLOY_KMC_CRYPTO_SERVICE=0
 DEPLOY_KMC_SDLS_SERVICE=0
 DEPLOY_KMC_SA_MGMT_SERVICE=0
 
-SERVICE_JRE=/usr/lib/jvm/jre-17-openjdk
+SERVICE_JRE=/usr/lib/jvm/jre-21-openjdk
 
 KMC_CRYPTO_SERVICE_PORT=8443
 KMC_SDLS_SERVICE_PORT=8445
@@ -78,7 +78,7 @@ KMC_SAMGMT_SERVICE_PORT=8447
 
 # Build Settings
 if [ -z "${JAVA_HOME}" ]; then
-  export JAVA_HOME=/lib/jvm/java-17-openjdk
+  export JAVA_HOME=/lib/jvm/java-21-openjdk
 fi
 # PYTHON_INT should point to a Python 3.x interpreter.  
 # Python 3.9 is the default Python version on RHEL 9.
