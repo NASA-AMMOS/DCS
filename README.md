@@ -20,7 +20,7 @@ DCS requires several software dependenices in order to build and execute unit te
 
 Required Build Dependencies:
 * C Compiler [gcc 11.5.0]
-* Java Development Kit 17.x [OpenJDK 17.0.18]
+* Java Development Kit 21.x [OpenJDK 21.0.13]
 * cmake [3.26.5]
 * swig [4.1.1]
 * MariaDB Connector/C [3.2.6]

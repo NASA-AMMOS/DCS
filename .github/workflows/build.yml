@@ -26,7 +26,7 @@ jobs:
       - name: build DCS
         run: |
           cd ./DCS
-          export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+          export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
           ./kmc-resources/scripts/build.sh
 
       - name: Verify build output
@@ -74,7 +74,7 @@ jobs:
       - name: build DCS
         run: |
           cd ./DCS
-          export JAVA_HOME=/usr/lib/jvm/java-17-openjdk
+          export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
           ./kmc-resources/scripts/build.sh
 
   analyze:
