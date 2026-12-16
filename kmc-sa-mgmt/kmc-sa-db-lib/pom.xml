@@ -1,15 +1,25 @@
 <!--
-  ~ Copyright 2022, by the California Institute of Technology.
-  ~ ALL RIGHTS RESERVED. United States Government Sponsorship acknowledged.
-  ~ Any commercial use must be negotiated with the Office of Technology
-  ~ Transfer at the California Institute of Technology.
-  ~
-  ~ This software may be subject to U.S. export control laws. By accepting
-  ~ this software, the user agrees to comply with all applicable U.S.
-  ~ export laws and regulations. User has the responsibility to obtain
-  ~ export licenses, or other export authority as may be required before
-  ~ exporting such information to foreign countries or providing access to
-  ~ foreign persons.
+ ~ Copyright (c) 2014-26 California Institute of Technology (“Caltech”). U.S. Government sponsorship acknowledged.
+ ~
+ ~ All rights reserved.
+ ~
+ ~ Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+ ~
+ ~  • Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+ ~  • Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+ ~  • Neither the name of Caltech nor its operating division, the Jet Propulsion Laboratory, nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+ ~
+ ~ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, 
+ ~ THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS
+ ~ BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE
+ ~ GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, 
+ ~ STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ ~ 
+ ~ Open Source License Approved by Caltech/JPL
+ ~ APACHE LICENSE, VERSION 2.0
+ ~  • Text version: https://www.apache.org/licenses/LICENSE-2.0.txt
+ ~  • SPDX short identifier: Apache-2.0
+ ~  • OSI Approved License: https://opensource.org/licenses/Apache-2.0
   -->
 
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -19,13 +29,13 @@
 
     <artifactId>kmc-sa-db-lib</artifactId>
     <packaging>jar</packaging>
-    <version>3.7.0</version>
-    <name>ASEC KMC SA DB Library</name>
+    <version>4.0.0</version>
+    <name>DCS SA DB Library</name>
 
     <parent>
         <artifactId>kmc-sa-mgmt</artifactId>
         <groupId>gov.nasa.jpl.ammos.kmc</groupId>
-        <version>3.7.0</version>
+        <version>4.0.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -94,16 +104,6 @@
                     </execution>
                 </executions>
             </plugin>
-
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-eclipse-plugin</artifactId>
-                <configuration>
-                    <downloadSources>true</downloadSources>
-                    <downloadJavadocs>true</downloadJavadocs>
-                </configuration>
-            </plugin>
-
         </plugins>
     </build>
 
@@ -111,7 +111,6 @@
         <dependency>
             <groupId>gov.nasa.jpl.ammos.kmc</groupId>
             <artifactId>kmc-sa-db-api</artifactId>
-            <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>org.mariadb.jdbc</groupId>
@@ -170,6 +169,10 @@
             </exclusions>
         </dependency>
         <dependency>
+            <groupId>commons-io</groupId>
+            <artifactId>commons-io</artifactId>
+        </dependency>
+        <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-text</artifactId>
         </dependency>
@@ -209,25 +212,16 @@
             <groupId>com.zaxxer</groupId>
             <artifactId>HikariCP</artifactId>
         </dependency>
-    
-      <dependency>
-        <groupId>org.bouncycastle</groupId>
-        <artifactId>bctls-fips</artifactId>
-      </dependency>
-    
-      <dependency>
-        <groupId>org.bouncycastle</groupId>
-        <artifactId>bc-fips</artifactId>
-      </dependency>
-    </dependencies>
 
-    <repositories>
-        <repository>
-            <id>maven2-repository.java.net</id>
-            <name>Java.net Repository for Maven</name>
-            <url>https://download.java.net/maven/2/</url>
-            <layout>default</layout>
-        </repository>
-    </repositories>
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bctls-fips</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bc-fips</artifactId>
+        </dependency>
+    </dependencies>
 
 </project>

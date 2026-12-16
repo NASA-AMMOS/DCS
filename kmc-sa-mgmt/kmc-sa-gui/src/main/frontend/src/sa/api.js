@@ -1,15 +1,25 @@
 /*
- * Copyright 2022, by the California Institute of Technology.
- * ALL RIGHTS RESERVED. United States Government Sponsorship acknowledged.
- * Any commercial use must be negotiated with the Office of Technology
- * Transfer at the California Institute of Technology.
+ * Copyright (c) 2014-26 California Institute of Technology (“Caltech”). U.S. Government sponsorship acknowledged.
  *
- * This software may be subject to U.S. export control laws. By accepting
- * this software, the user agrees to comply with all applicable U.S.
- * export laws and regulations. User has the responsibility to obtain
- * export licenses, or other export authority as may be required before
- * exporting such information to foreign countries or providing access to
- * foreign persons.
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+ *
+ *  • Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+ *  • Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+ *  • Neither the name of Caltech nor its operating division, the Jet Propulsion Laboratory, nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, 
+ * THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS
+ * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE
+ * GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, 
+ * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ * 
+ * Open Source License Approved by Caltech/JPL
+ * APACHE LICENSE, VERSION 2.0
+ *  • Text version: https://www.apache.org/licenses/LICENSE-2.0.txt
+ *  • SPDX short identifier: Apache-2.0
+ *  • OSI Approved License: https://opensource.org/licenses/Apache-2.0
  */
 /**
  * Backend API calls
@@ -18,9 +28,9 @@
  */
 import axios from "axios";
 
-export const listSa = async (respCallback, errCallback) => {
+export const listSa = async (type, respCallback, errCallback) => {
     try {
-        const result = await axios("api/sa")
+        const result = await axios("api/sa/" + type)
         respCallback(result)
     } catch (err) {
         errCallback(err)
@@ -29,12 +39,14 @@ export const listSa = async (respCallback, errCallback) => {
 
 /**
  * Create an SA
+ * @param type frame type (TC/TM/AOS)
  * @param values SA in JSON
  * @param respCallback response callback
  * @param errCallback error callback
  */
-export const createSa = (values, respCallback, errCallback) => {
+export const createSa = (type, values, respCallback, errCallback) => {
     console.log('creating spi/scid: ' + values.spi + '/' + values.scid)
+    values.type = type
     axios({
         method: 'put',
         url: "api/sa",
@@ -48,15 +60,16 @@ export const createSa = (values, respCallback, errCallback) => {
 
 /**
  * Start an SA
+ * @param type frame type (TC/TM/AOS)
  * @param id SA ID (SPI/SCID)
  * @param respCallback response callback
  * @param errCallback error callback
  */
-export const startSa = (id, respCallback, errCallback) => {
+export const startSa = (type, id, respCallback, errCallback) => {
     console.log(`starting ${id.spi}/${id.scid}`)
     axios({
         method: 'post',
-        url: 'api/sa/start',
+        url: 'api/sa/start/' + type,
         data: id
     }).then(resp => {
         respCallback(resp)
@@ -67,15 +80,16 @@ export const startSa = (id, respCallback, errCallback) => {
 
 /**
  * Stop an SA
+ * @param type frame type (TC/TM/AOS)
  * @param id SA ID (SPI/SCID)
  * @param respCallback response callback
  * @param errCallback error callback
  */
-export const stopSa = (id, respCallback, errCallback) => {
-    console.log(`starting ${id.spi}/${id.scid}`)
+export const stopSa = (type, id, respCallback, errCallback) => {
+    console.log(`starting ${type} ${id.spi}/${id.scid}`)
     axios({
         method: 'post',
-        url: 'api/sa/stop',
+        url: `api/sa/stop/${type}`,
         data: id
     }).then(resp => {
         respCallback(resp)
@@ -86,15 +100,16 @@ export const stopSa = (id, respCallback, errCallback) => {
 
 /**
  * Update an SA
+ * @param type frame type (TC/TM/AOS)
  * @param values SA in JSON
  * @param respCallback response callback
  * @param errCallback error callback
  */
-export const updateSa = (values, respCallback, errCallback) => {
-    console.log('updating spi/scid: ' + values.spi + '/' + values.scid)
+export const updateSa = (type, values, respCallback, errCallback) => {
+    console.log(`updating ${type} spi/scid: ${values.spi}/${values.scid}`)
     axios({
         method: 'post',
-        url: "api/sa",
+        url: "api/sa/" + type,
         data: values
     }).then(resp => {
         respCallback(resp)
@@ -105,15 +120,16 @@ export const updateSa = (values, respCallback, errCallback) => {
 
 /**
  * Delete an SA
+ * @param type frame type (TC/TM/AOS)
  * @param id SA ID (SPI/SCID)
  * @param respCallback response callback
  * @param errCallback error callback
  */
-export const deleteSa = (id, respCallback, errCallback) => {
-    console.log('deleting spi/scid: ' + id.spi + '/' + id.scid)
+export const deleteSa = (type, id, respCallback, errCallback) => {
+    console.log(`deleting ${type} spi/scid: ${id.spi}/${id.scid}`)
     axios({
         method: 'delete',
-        url: "api/sa",
+        url: `api/sa/${type}`,
         data: [id]
     }).then(resp => {
         respCallback(resp)
@@ -124,15 +140,16 @@ export const deleteSa = (id, respCallback, errCallback) => {
 
 /**
  * Delete multiple SAs
+ * @param type frame type (TC/TM/AOS)
  * @param ids array of SA IDs (SPI/SCID)
  * @param respCallback
  * @param errCallback
  */
-export const deleteSas = (ids, respCallback, errCallback) => {
-    console.log('deleting multiple SAs')
+export const deleteSas = (type, ids, respCallback, errCallback) => {
+    console.log(`deleting multiple ${type} SAs`)
     axios({
         method: 'delete',
-        url: "api/sa",
+        url: `api/sa/${type}`,
         data: ids
     }).then(resp => {
         respCallback(resp)
@@ -147,11 +164,11 @@ export const deleteSas = (ids, respCallback, errCallback) => {
  * @param respCallback response callback
  * @param errCallback error callback
  */
-export const expireSa = (id, respCallback, errCallback) => {
-    console.log('expiring spi/scid: ' + id.spi + '/' + id.scid)
+export const expireSa = (type, id, respCallback, errCallback) => {
+    console.log(`expiring ${type} spi/scid: ${id.spi}/${id.scid}`)
     axios({
         method: 'post',
-        url: "api/sa/expire",
+        url: `api/sa/expire/${type}`,
         data: id
     }).then(resp => {
         respCallback(resp)
@@ -162,16 +179,17 @@ export const expireSa = (id, respCallback, errCallback) => {
 
 /**
  * Reset ARSN
+ * @param type frame type (TC/TM/AOS)
  * @param id
  * @param arsn
  * @param respCallback
  * @param errCallback
  */
-export const resetArsn = (id, arsn, respCallback, errCallback) => {
-    console.log(`resetting arsn to ${arsn} on spi/scid: ${id.spi} / ${id.scid}`)
+export const resetArsn = (type, id, arsn, respCallback, errCallback) => {
+    console.log(`resetting arsn to ${arsn} on ${type} spi/scid: ${id.spi} / ${id.scid}`)
     axios({
         method: 'post',
-        url: "api/sa/arsn",
+        url: `api/sa/arsn/${type}`,
         data: {
             id: id,
             arsn: arsn
@@ -185,19 +203,20 @@ export const resetArsn = (id, arsn, respCallback, errCallback) => {
 
 /**
  * Create SAs via CSV upload
+ * @param type CSV of frame types (eg, "TC,TM,AOS")
  * @param data form data
  * @param setProgress progress function
  * @param respCallback response callback
  * @param errCallback error callback
  */
-export const bulkCreate = (data, setProgress, respCallback, errCallback) => {
+export const bulkCreate = (type, data, setProgress, respCallback, errCallback) => {
     console.log(`creating multiple SAs via CSV upload`)
     axios({
         method: 'post',
         headers: {
             'Content-Type': 'multipart/form-data'
         },
-        url: 'api/sa/create',
+        url: `api/sa/create/${type}`,
         data: data,
         onUploadProgress: (progressEvent) => {
             const progress = Math.round((progressEvent.loaded * 100) / progressEvent.total)
@@ -275,14 +294,15 @@ export const createErrorCallback = (enqueueSnackbar) => {
 
 /**
  * Modify ARSN
+ * @param type frame type (TC/TM/AOS)
  * @param data spi/scid id, arsn, arsnLen, arswn
  * @param respCallback response callback
  * @param errCallback error callback
  */
-export const modifyArsn = (data, respCallback, errCallback) => {
+export const modifyArsn = (type, data, respCallback, errCallback) => {
     axios({
         method: 'post',
-        url: 'api/sa/arsn',
+        url: `api/sa/arsn/${type}`,
         data: data
     }).then((r) => {
         respCallback(r)
@@ -293,14 +313,15 @@ export const modifyArsn = (data, respCallback, errCallback) => {
 
 /**
  * Modify IV
+ * @param type frame type (TC/TM/AOS)
  * @param data spi/scid, iv, ivLen
  * @param respCallback response callback
  * @param errCallback error callback
  */
-export const modifyIv = (data, respCallback, errCallback) => {
+export const modifyIv = (type, data, respCallback, errCallback) => {
     axios({
         method: 'post',
-        url: 'api/sa/iv',
+        url: `api/sa/iv/${type}`,
         data: data
     }).then((r) => {
         respCallback(r)
@@ -311,14 +332,15 @@ export const modifyIv = (data, respCallback, errCallback) => {
 
 /**
  * Rekey SA
+ * @param type frame type (TC/TM/AOS)
  * @param data spi/scid id, ekid, akid
  * @param respCallback response callback
  * @param errCallback error callback
  */
-export const rekeySa = (data, respCallback, errCallback) => {
+export const rekeySa = (type, data, respCallback, errCallback) => {
     axios({
         method: 'post',
-        url: 'api/sa/key',
+        url: `api/sa/key/${type}`,
         data: data
     }).then(r => {
         respCallback(r)

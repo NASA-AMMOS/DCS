@@ -21,6 +21,13 @@ else
 fi
 echo "----------------------------------------"
 
+# Print the end of a log file indented, so a failure is visible in the console output
+show_log_tail() {
+  echo "---- last lines of $1 ----"
+  tail -n "${2:-40}" "$1" 2>/dev/null | sed 's/^/    | /'
+  echo "----"
+}
+
 # Initialize variables to track build failures
 BUILD_FAILURES=()
 BUILD_FLAG=0
@@ -28,29 +35,42 @@ BUILD_FLAG=0
 echo "----------------------------------------"
 echo "AMMOS CryptoLib"
 echo "----------------------------------------"
-if [ -x /usr/bin/cmake ]; then
-cd $SRC_CRYPTO_LIB
-if [ -f CMakeCache.txt ]; then
-  make clean
-  rm -f CMakeCache.txt make.out
-fi
-  cmake -DDEBUG=OFF -DCRYPTO_KMC=ON -DCRYPTO_LIBGCRYPT=ON -DKEY_KMC=ON -DMC_DISABLED=ON -DSA_MARIADB=ON -DSA_INTERNAL=ON -DTEST=OFF -DSA_FILE=OFF -DKMC_MDB_DB=ON -DCODECOV=OFF . > make.out 2>&1
+if [ -x /usr/bin/cmake ]; then CMAKE=/usr/bin/cmake; else CMAKE=$(command -v cmake); fi
+if [ -n "$CMAKE" ]; then
+  cd $SRC_CRYPTO_LIB
+  if [ -f CMakeCache.txt ]; then
+    make clean
+    rm -f CMakeCache.txt make.out
+  fi
+  $CMAKE -DDEBUG=OFF -DCRYPTO_KMC=ON -DCRYPTO_LIBGCRYPT=ON -DKEY_KMC=ON -DMC_DISABLED=ON -DSA_MARIADB=ON -DSA_INTERNAL=ON -DTEST=OFF -DSA_FILE=OFF -DKMC_MDB_DB=ON -DCODECOV=OFF . > make.out 2>&1
   if [ $? -ne 0 ]; then
-  echo "ERROR: Failed cmake in $SRC_CRYPTO_LIB"
+    echo "ERROR: Failed cmake in $SRC_CRYPTO_LIB"
+    show_log_tail make.out
     BUILD_FAILURES+=("AMMOS CryptoLib cmake")
     BUILD_FLAG=1
   else
     make >> make.out 2>&1
     if [ $? -ne 0 ]; then
-  echo "ERROR: Failed to build $SRC_CRYPTO_LIB"
+      echo "ERROR: Failed to build $SRC_CRYPTO_LIB"
+      show_log_tail make.out
       BUILD_FAILURES+=("AMMOS CryptoLib make")
       BUILD_FLAG=1
     else
       make install >> make.out 2>&1
       if [ $? -ne 0 ]; then
         echo "ERROR: Failed to install $SRC_CRYPTO_LIB"
+        show_log_tail make.out
         BUILD_FAILURES+=("AMMOS CryptoLib make install")
         BUILD_FLAG=1
+      fi
+      if [ "$1" != "skip-test" ]; then
+        make kmc_sdls_java_test >> make.out 2>&1
+        if [ $? -ne 0 ]; then
+          echo "ERROR: Failed KmcSdlsJNI tests in $SRC_CRYPTO_LIB"
+          show_log_tail make.out
+          BUILD_FAILURES+=("AMMOS CryptoLib KmcSdlsJNI tests")
+          BUILD_FLAG=1
+        fi
       fi
     fi
   fi
@@ -115,11 +135,6 @@ else
   mkdir -p $SRC_KMC/build-output-for-sonar/kmc-crypto-library
   cp -r target/classes $SRC_KMC/build-output-for-sonar/kmc-crypto-library/
 fi
-
-echo "----------------------------------------"
-echo "KMC Crypto Client"
-echo "----------------------------------------"
-cd $SRC_KMC/kmc-crypto-client ; $MVN install -DDEFAULT_PREFIX="${PREFIX}" -DDEFAULT_BINPATH="${BINPATH}" -DDEFAULT_LIBPATH="${LIBPATH}" -DDEFAULT_CFGPATH="${CFGPATH}" -DDEFAULT_LOGPATH="${LOGPATH}"
 echo "----------------------------------------"
 echo "DCS Crypto Service"
 echo "----------------------------------------"
@@ -138,14 +153,14 @@ echo "DCS SDLS Service"
 echo "----------------------------------------"
 cd $SRC_KMC/kmc-sdls-service
 export LD_LIBRARY_PATH=${SRC_CRYPTO_LIB}/build/lib
-rm -fr local-maven-repo
-rm -fr ~/.m2/repository/gov/nasa/jpl/ammos/asec/kmc/KmcSdlsJNI
-mvn $MVN_COMMON_ARGS deploy:deploy-file -DgroupId=gov.nasa.jpl.ammos.asec.kmc -DartifactId=KmcSdlsJNI \
-  -Dversion=$VERSION -Durl=file:./local-maven-repo/ -DrepositoryId=local-maven-repo \
-  -DupdateReleaseInfo=true -Dfile=${SRC_CRYPTO_LIB}/build/lib/KmcSdlsJNI.jar
+# Tests run in Maven's own JVM (forkCount=0); macOS ignores LD_LIBRARY_PATH and SIP strips DYLD_*
+export MAVEN_OPTS="${MAVEN_OPTS} -Djava.library.path=${SRC_CRYPTO_LIB}/build/lib"
+rm -fr local-maven-repo   # remove leftovers from the old bridge
+(cd "$SRC_CRYPTO_LIB" && make kmc_sdls_java_m2_install >> make.out 2>&1)
 if [ $? -ne 0 ]; then
-  echo "ERROR: Failed mvn deploy:deploy-file for DCS SDLS Service"
-  BUILD_FAILURES+=("DCS SDLS Service deploy:deploy-file")
+  echo "ERROR: Failed to install KmcSdlsJNI to local Maven repo"
+  show_log_tail "$SRC_CRYPTO_LIB/make.out"
+  BUILD_FAILURES+=("KmcSdlsJNI m2 install")
   BUILD_FLAG=1
 fi
 mvn $MVN_COMMON_ARGS eclipse:eclipse
@@ -163,13 +178,17 @@ echo "----------------------------------------"
 echo "DCS SA Management"
 echo "----------------------------------------"
 cd $SRC_KMC/kmc-sa-mgmt ; mvn $MVN_COMMON_ARGS package -DDEFAULT_PREFIX="${SAMGMTSVC_PREFIX}" -DDEFAULT_BINPATH="${SAMGMTSVC_PREFIX}/bin" -DDEFAULT_LIBPATH="${SAMGMTSVC_LIBPATH}" -DDEFAULT_CFGPATH="${SAMGMTSVC_CFGPATH}" -DDEFAULT_LOGPATH="${SAMGMTSVC_LOGPATH}" # will run the tests
-
-echo "Copying compiled classes to shared volume..."
-for module in kmc-sa-db-api kmc-sa-db-lib kmc-sa-cli kmc-sa-gui; do
-  mkdir -p $SRC_KMC/build-output-for-sonar/kmc-sa-mgmt/$module
-  cp -r "$module/target/classes" "$SRC_KMC/build-output-for-sonar/kmc-sa-mgmt/$module/"
-done
-
+if [ $? -ne 0 ]; then
+  echo "ERROR: Failed to build DCS SA Management"
+  BUILD_FAILURES+=("DCS SA Management")
+  BUILD_FLAG=1
+else
+  echo "Copying compiled classes to shared volume..."
+  for module in kmc-sa-db-api kmc-sa-db-lib kmc-sa-cli kmc-sa-gui; do
+    mkdir -p $SRC_KMC/build-output-for-sonar/kmc-sa-mgmt/$module
+    cp -r "$module/target/classes" "$SRC_KMC/build-output-for-sonar/kmc-sa-mgmt/$module/"
+  done
+fi
 
 if [ "$1" == "skip-test" ]; then
   echo "Skipping tests..."
@@ -180,7 +199,6 @@ if [ "$1" == "skip-test" ]; then
     BUILD_FAILURES+=("DCS Crypto Library jar:test-jar")
     BUILD_FLAG=1
   fi
-  cd $SRC_KMC/kmc-crypto-client ; mvn jar:test-jar
 else
   if [ $BUILD_FLAG -eq 0 ]; then # only run tests if no build failures
     echo "----------------------------------------"
@@ -201,11 +219,6 @@ else
       fi
     fi
   fi
-
-  echo "----------------------------------------"
-  echo "KMC Crypto Client Tests"
-  echo "----------------------------------------"
-  cd $SRC_KMC/kmc-crypto-client ; mvn test ; mvn jar:test-jar
 fi
 
 # At the end, report if any build failed and exit accordingly

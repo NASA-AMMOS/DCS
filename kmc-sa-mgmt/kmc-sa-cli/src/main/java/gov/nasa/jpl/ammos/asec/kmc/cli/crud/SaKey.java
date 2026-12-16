@@ -1,7 +1,7 @@
 package gov.nasa.jpl.ammos.asec.kmc.cli.crud;
 
 import gov.nasa.jpl.ammos.asec.kmc.api.ex.KmcException;
-import gov.nasa.jpl.ammos.asec.kmc.api.sa.SecAssn;
+import gov.nasa.jpl.ammos.asec.kmc.api.sa.ISecAssn;
 import gov.nasa.jpl.ammos.asec.kmc.api.sa.SecAssnValidator;
 import gov.nasa.jpl.ammos.asec.kmc.api.sa.SpiScid;
 import gov.nasa.jpl.ammos.asec.kmc.api.sadb.IKmcDao;
@@ -14,7 +14,6 @@ import java.util.Scanner;
 
 /**
  * Re/key a security association
- *
  */
 @CommandLine.Command(name = "key", description = "Key or rekey a Security Association", mixinStandardHelpOptions =
         true, versionProvider = Version.class)
@@ -65,14 +64,14 @@ public class SaKey extends BaseCliApp {
             }
         }
         try (IKmcDao dao = getDao()) {
-            SecAssn sa = dao.getSa(new SpiScid(spi, scid));
+            ISecAssn sa = dao.getSa(new SpiScid(spi, scid), frameType);
             if (sa == null) {
-                throwEx(String.format("Error keying SA, %d/%d does not exist", spi, scid));
+                throwEx(String.format("Error keying SA, %s %d/%d does not exist", frameType.name(), spi, scid));
             }
             boolean skip = false;
             if (optionalArgs != null && optionalArgs.silent == null) {
-                console(String.format("%s updating keys on SA %s/%s, do you wish to continue? y/n", System.getProperty(
-                        "user.name"), spi, scid));
+                console(String.format("%s updating keys on %s, do you wish to continue? y/n", System.getProperty(
+                        "user.name"), sa));
                 Scanner scanner = new Scanner(System.in);
                 while (true) {
                     try {
@@ -80,7 +79,7 @@ public class SaKey extends BaseCliApp {
                         if (confirm.equals("y")) {
                             break;
                         } else if (confirm.equals("n")) {
-                            console(String.format("Skipping %d/%d", spi, scid));
+                            console(String.format("Skipping %s", sa));
                             skip = true;
                             break;
                         }
@@ -101,9 +100,8 @@ public class SaKey extends BaseCliApp {
                     sa.setEcsLen((short) 1);
                 }
                 dao.updateSa(sa);
-                console(String.format("%s updated keys on SA %s/%s", System.getProperty("user.name"),
-                        sa.getId().getSpi()
-                        , sa.getId().getScid()));
+                console(String.format("%s updated keys on %s", System.getProperty("user.name"),
+                        sa));
             }
         }
 
@@ -120,6 +118,11 @@ public class SaKey extends BaseCliApp {
         updateEnc = ecsBytes != null;
     }
 
+    /**
+     * Main
+     *
+     * @param args args
+     */
     public static void main(String... args) {
         int exit = new CommandLine(new SaKey()).execute(args);
         System.exit(exit);

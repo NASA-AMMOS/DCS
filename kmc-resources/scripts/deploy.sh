@@ -15,6 +15,7 @@
 #   -p DIR | --pkg DIR - Deploy local copy for packaging in DIR
 #   -r | --rpm - Deploy and build RPM packages via spec in 
 #           kmc-resources/packaging/rpm
+#    --rel - RPM release tag version
 #   -t DIR | --tar DIR - deploy/build tar.bz2 archive in DIR
 #   -z DIR | --zip DIR - deploy/build zip archive in DIR
 #
@@ -26,6 +27,7 @@ LOCAL_DEPLOY=1
 DEPLOY_FINISH=0
 BUILD_RPM=0
 BUILD_IMG=0
+RPM_REV='1'
 
 usage() {
 >&2 cat << EOF
@@ -38,6 +40,7 @@ Usage: $0
   [ -s | --sdls-service ] - deploy KMC SDLS REST API
   [ -p DIR | --pkg DIR ] - deploy for package building in DIR
   [ -r | --rpm ] - deploy and build RPM packages in kmc-resources/packaging/rpm
+  [ --rev ] - RPM release tag (only for RPM packages)
   [ -t DIR | --tar DIR ] - deploy/build tar.bz2 archive in DIR
   [ -z DIR | --zip DIR ] - deploy/build zip archive in DIR
 EOF
@@ -45,7 +48,7 @@ exit 1
 }
 
 # Parse Command line arguments
-args=$(getopt -a -o achimrsp:t:z: --long help,img,crypto-service,sdls-service,sa-mgmt-service,all-services,rpm,pkg:,tar:,zip: -- "$@")
+args=$(getopt -a -o achimrsp:t:z: --long help,img,crypto-service,sdls-service,sa-mgmt-service,all-services,rpm,rev:,pkg:,tar:,zip: -- "$@")
 if [[ $? -ne 0 ]]; then
     usage
 fi
@@ -87,10 +90,14 @@ while [ : ]; do
         DEPLOY_KMC_SDLS_SERVICE=1
         DEPLOY_KMC_SA_MGMT_SERVICE=1
         BUILD_RPM=1
-        PKGROOT="${DIST}/kmc-resources/packaging/rpm/BUILD/kmc-${VERSION}"
+        PKGROOT="${DIST}/kmc-resources/packaging/rpm/BUILD/dcs-${VERSION}"
         [ -d "${PKGROOT}" ] && /bin/rm -rf "${PKGROOT}"
         /bin/mkdir -p "${PKGROOT}"
         shift
+        ;;
+    --rev)
+        RPM_REV=$2
+        shift; shift;
         ;;
     -t | --tar)
         PKGROOT=$2
@@ -123,6 +130,8 @@ while [ : ]; do
         usage ;;
   esac
 done
+
+BCFIPS_VER=$(/bin/grep "<bcfips.version>" "${DIST}/pom.xml" | /bin/cut -f2 -d'>' | /bin/cut -f1 -d'<')
 
 echo '-------------------------------'
 echo 'KMC Deployment'
@@ -542,6 +551,7 @@ for FILE in `/bin/ls -1 "${INST_CFGPATH}/sa_mariadb_sql"`; do
   echo "${INST_CFGPATH}/sa_mariadb_sql/${FILE}" >> "${INST_CFGPATH}/install_manifest.txt"
 done
 
+/bin/cp -r "${SRC_CRYPTO_LIB}"/install/libcryptolib* "${INST_LIBPATH}/"
 /bin/cp -r "${SRC_CRYPTO_LIB}"/install/lib/* "${INST_LIBPATH}/"
 /bin/chown -R "${INST_ROOTUSR}":"${INST_ROOTGRP}" "${INST_LIBPATH}"
 /bin/find "${INST_LIBPATH}" -type f -exec /bin/chmod 0644 {} \;
@@ -584,10 +594,6 @@ echo "${INST_LIBPATH}/kmip-client.jar" >> "${INST_CFGPATH}/install_manifest.txt"
 echo "${INST_LIBPATH}/kmc-crypto.jar" >> "${INST_CFGPATH}/install_manifest.txt"
 echo "${INST_LIBPATH}/kmc-crypto-library.jar" >> "${INST_CFGPATH}/install_manifest.txt"
 
-# Deploy KMC Crypto Client
-/bin/install -m 0644 -g "${INST_ROOTGRP}" -o "${INST_ROOTUSR}" "${DIST}/kmc-crypto-client/target/kmc-crypto-client-${VERSION}.jar" "${INST_LIBPATH}/kmc-crypto-client.jar"
-echo "${INST_LIBPATH}/kmc-crypto-client.jar" >> "${INST_CFGPATH}/install_manifest.txt"
-
 # Deploy KMC SA Mgmt CLI
 /bin/install -m 0755 -g "${INST_ROOTGRP}" -o "${INST_ROOTUSR}" "${DIST}/kmc-sa-mgmt/kmc-sa-cli/target/appassembler/bin/kmc-sa-mgmt" "${INST_BINPATH}/"
 echo "${INST_BINPATH}/kmc-sa-mgmt" >> "${INST_CFGPATH}/install_manifest.txt"
@@ -598,9 +604,6 @@ done
 /bin/install -m 0644 -g "${INST_USERSGRP_GID}" -o "${INST_CFGUSR_UID}" "${DIST}"/kmc-sa-mgmt/kmc-sa-cli/target/appassembler/etc/kmc-sa-mgmt-log4j2.xml "${DIST}"/kmc-sa-mgmt/kmc-sa-cli/target/appassembler/etc/kmc-sa-mgmt.properties "${INST_CFGPATH}/"
 echo "${INST_CFGPATH}/kmc-sa-mgmt-log4j2.xml" >> "${INST_CFGPATH}/install_manifest.txt"
 echo "${INST_CFGPATH}/kmc-sa-mgmt.properties" >> "${INST_CFGPATH}/install_manifest.txt"
-
-# Deploy Client Support Files
-BCFIPS_VER=$(/bin/grep -A1 bc-fips "${DIST}/kmc-crypto-client/pom.xml" | /bin/grep version | /bin/cut -f2 -d'>' | /bin/cut -f1 -d'<')
 
 /bin/install -m 0755 -g "${INST_USERSGRP_GID}" -o "${INST_ROOTUSR}" "${DIST}/kmc-resources/crypto-client/bin/create-crypto-keystore.sh" "${INST_BINPATH}/"
 /bin/sed -i -e "s|__LIBPATH__|${LIBPATH}|g" -e "s|__BCFIPS_VER__|${BCFIPS_VER}|g" "${INST_BINPATH}/create-crypto-keystore.sh"
@@ -864,7 +867,8 @@ if [ ${BUILD_RPM} -eq 1 ]; then
   QA_RPATHS=$(( 0x0001|0x0002 )) /bin/rpmbuild -ba \
   --define "_topdir ${SRC_RSC}/packaging/rpm" \
   --define "buildroot %{_buildrootdir}/%{NAME}-%{VERSION}" \
-  --define "kmc_version ${VERSION}" \
+  --define "dcs_version ${VERSION}" \
+  --define "dcs_release ${RPM_REV}" \
   --define "cryptogrp ${CRYPTOGRP_NAME}" \
   --define "cryptogrp_gid ${CRYPTOGRP_GID}" \
   --define "cryptogrp_members '${CRYPTOGRP_MEMBERS}'" \
@@ -904,7 +908,7 @@ if [ ${BUILD_RPM} -eq 1 ]; then
   --define "samgmtsvc_prefix ${SAMGMTSVC_PREFIX}" \
   --define "samgmtsvc_cfgpath ${SAMGMTSVC_CFGPATH}" \
   --define "samgmtsvc_logpath ${SAMGMTSVC_LOGPATH}" \
-  ${GRPMEMBERS} kmc.spec
+  ${GRPMEMBERS} dcs.spec
 
   if [ $? -eq 0 ]; then
     echo "RPM Build successful.  RPM packages located in ${SRC_RSC}/packaging/rpm/RPMS/x86_64."
@@ -925,10 +929,10 @@ if [ ${BUILD_IMG} -eq 1 ]; then
   echo '-------------------------------'
   pushd ${SRC_RSC}/packaging/container/crypto-service >/dev/null 2>&1
   /bin/cp -r ../kmcroot .
-  CRYPTO_BUILD=$("${CONTAINER_EXEC}" build -t "kmc-crypto-service:${VERSION}" \
+  CRYPTO_BUILD=$("${CONTAINER_EXEC}" build -t "dcs-crypto-service:${VERSION}" \
     --env VERSION="${VERSION}" --env GIT_COMMIT="${GIT_COMMIT}" . ) 
 
-  CRYPTO_IMG=$("${CONTAINER_EXEC}" image list -n --digests "kmc-crypto-service:${VERSION}")
+  CRYPTO_IMG=$("${CONTAINER_EXEC}" image list -n --digests "dcs-crypto-service:${VERSION}")
   if [ -n "${CRYPTO_IMG}" ]; then
     echo "Crypto Service Container build complete:"
     echo "${CRYPTO_IMG}"
@@ -946,10 +950,10 @@ if [ ${BUILD_IMG} -eq 1 ]; then
   echo '-------------------------------'
   pushd ${SRC_RSC}/packaging/container/sdls-service >/dev/null 2>&1
   /bin/cp -r ../kmcroot .
-  SDLS_BUILD=$("${CONTAINER_EXEC}" build -t "kmc-sdls-service:${VERSION}" \
+  SDLS_BUILD=$("${CONTAINER_EXEC}" build -t "dcs-sdls-service:${VERSION}" \
     --env VERSION="${VERSION}" --env GIT_COMMIT="${GIT_COMMIT}" . )
 
-  SDLS_IMG=$("${CONTAINER_EXEC}" image list -n --digests "kmc-sdls-service:${VERSION}")
+  SDLS_IMG=$("${CONTAINER_EXEC}" image list -n --digests "dcs-sdls-service:${VERSION}")
   if [ -n "${SDLS_IMG}" ]; then
     echo "SDLS Service Container build complete:"
     echo "${SDLS_IMG}"
@@ -967,10 +971,10 @@ if [ ${BUILD_IMG} -eq 1 ]; then
   echo '-------------------------------'
   pushd ${SRC_RSC}/packaging/container/sa-mgmt-service >/dev/null 2>&1
   /bin/cp -r ../kmcroot .
-  SAMGMT_BUILD=$("${CONTAINER_EXEC}" build -t "kmc-sa-mgmt-service:${VERSION}" \
+  SAMGMT_BUILD=$("${CONTAINER_EXEC}" build -t "dcs-sa-mgmt-service:${VERSION}" \
     --env VERSION="${VERSION}" --env GIT_COMMIT="${GIT_COMMIT}" . ) 
 
-  SAMGMT_IMG=$("${CONTAINER_EXEC}" image list -n --digests "kmc-sa-mgmt-service:${VERSION}")
+  SAMGMT_IMG=$("${CONTAINER_EXEC}" image list -n --digests "dcs-sa-mgmt-service:${VERSION}")
   if [ -n "${SDLS_IMG}" ]; then
     echo "SA Management Service Container build complete:"
     echo "${SAMGMT_IMG}"

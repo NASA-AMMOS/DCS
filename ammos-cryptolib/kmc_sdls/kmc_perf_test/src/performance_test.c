@@ -1,20 +1,26 @@
-/* Copyright (C) 2009 - 2022 National Aeronautics and Space Administration.
-   All Foreign Rights are Reserved to the U.S. Government.
-
-   This software is provided "as is" without any warranty of any kind, either expressed, implied, or statutory,
-   including, but not limited to, any warranty that the software will conform to specifications, any implied warranties
-   of merchantability, fitness for a particular purpose, and freedom from infringement, and any warranty that the
-   documentation will conform to the program, or any warranty that the software will be error free.
-
-   In no event shall NASA be liable for any damages, including, but not limited to direct, indirect, special or
-   consequential damages, arising out of, resulting from, or in any way connected with the software or its
-   documentation, whether or not based upon warranty, contract, tort or otherwise, and whether or not loss was sustained
-   from, or arose out of the results of, or use of, the software, documentation or services provided hereunder.
-
-   ITC Team
-   NASA IV&V
-   jstar-development-team@mail.nasa.gov
-*/
+/*
+ * Copyright (c) 2014-2026 California Institute of Technology (“Caltech”). U.S. Government sponsorship acknowledged.
+ *
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+ *
+ *  • Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+ *  • Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+ *  • Neither the name of Caltech nor its operating division, the Jet Propulsion Laboratory, nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, 
+ * THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS
+ * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE
+ * GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, 
+ * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ * 
+ * Open Source License Approved by Caltech/JPL
+ * APACHE LICENSE, VERSION 2.0
+ *  • Text version: https://www.apache.org/licenses/LICENSE-2.0.txt
+ *  • SPDX short identifier: Apache-2.0
+ *  • OSI Approved License: https://opensource.org/licenses/Apache-2.0
+ */
 
 #include "crypto.h"
 #include "crypto_error.h"
@@ -863,12 +869,11 @@ int main(int argc, char **argv)
 
     // Setup & Initialize CryptoLib
 
-    sdls_config_cryptolib(sadb_type, cryptography_type, create_fecf, process_sdls_pdus, has_pus_hdr,
-                          ignore_sa_state, ignore_anti_replay, unique_sa_per_mapid,
-                          check_fecf, vcid_bitmask, increment_nontransmitted_iv);
+    sdls_config_cryptolib(sadb_type, cryptography_type);
+    sdls_config_cryptolib_tc(create_fecf, process_sdls_pdus, has_pus_hdr, ignore_anti_replay, ignore_sa_state, unique_sa_per_mapid, check_fecf, vcid_bitmask, increment_nontransmitted_iv);
     sdls_config_mariadb(mysql_hostname, mysql_database, mysql_port, mysql_require_secure_transport, mysql_tls_verify_server, mysql_tls_ca, mysql_tls_ca_path, mysql_mtls_cert, mysql_mtls_key, mysql_mtls_client_key_password, mysql_username, mysql_password);
     sdls_config_kmc_crypto_service(protocol, kmc_crypto_hostname, kmc_crypto_port, kmc_crypto_app, kmc_tls_ca_bundle, kmc_tls_ca_path, kmc_ignore_ssl_hostname_validation, mtls_client_cert_path, mtls_client_cert_type, mtls_client_key_path, mtls_client_key_pass, mtls_issuer_cert);
-    sdls_config_add_gvcid_managed_parameter(tfvn, scid, vcid, has_fecf, has_segmentation_hdr, max_tc_frame_size);
+    sdls_config_add_gvcid_managed_parameter_tc(tfvn, scid, vcid, has_fecf, has_segmentation_hdr, max_tc_frame_size);
 
     if (cam_enabled)
     {
