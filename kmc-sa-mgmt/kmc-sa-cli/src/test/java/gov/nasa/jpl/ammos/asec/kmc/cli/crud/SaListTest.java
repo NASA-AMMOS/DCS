@@ -44,8 +44,8 @@ public class SaListTest extends BaseCommandLineTest {
         int          exit = cli.execute("--spi=1", String.format(TYPE_FMT, type.name()));
         assertEquals(0, exit);
         assertEquals("""
-                     "spi","scid","vcid","tfvn","mapid","sa_state","st","ekid","akid","type"
-                     "1","46","0","0","0","3","AUTHENTICATED_ENCRYPTION","130","","%s"
+                     "spi","scid","vcid","tfvn","mapid","sa_state","st","ecs","ekid","acs","akid","type"
+                     "1","46","0","0","0","3","AUTHENTICATED_ENCRYPTION","0x01","130","0x00","","%s"
                      """.formatted(type.name()), w.toString());
     }
 
@@ -62,7 +62,7 @@ public class SaListTest extends BaseCommandLineTest {
         CommandLine  cli  = getCmd(new SaList(), true, out, null);
         int          exit = cli.execute("--scid=1", String.format(TYPE_FMT, type.name()));
         assertEquals(0, exit);
-        assertEquals("\"spi\",\"scid\",\"vcid\",\"tfvn\",\"mapid\",\"sa_state\",\"st\",\"ekid\",\"akid\"," +
+        assertEquals("\"spi\",\"scid\",\"vcid\",\"tfvn\",\"mapid\",\"sa_state\",\"st\",\"ecs\",\"ekid\",\"acs\",\"akid\"," +
                 "\"type\"\n", w.toString());
     }
 
@@ -80,8 +80,8 @@ public class SaListTest extends BaseCommandLineTest {
         int          exit = cli.execute("--vcid=2", String.format(TYPE_FMT, type.name()));
         assertEquals(0, exit);
         assertEquals("""
-                     "spi","scid","vcid","tfvn","mapid","sa_state","st","ekid","akid","type"
-                     "3","46","2","0","0","3","AUTHENTICATED_ENCRYPTION","130","","%s"
+                     "spi","scid","vcid","tfvn","mapid","sa_state","st","ecs","ekid","acs","akid","type"
+                     "3","46","2","0","0","3","AUTHENTICATED_ENCRYPTION","0x01","130","0x00","","%s"
                      """.formatted(type.name()), w.toString());
     }
 
@@ -99,8 +99,8 @@ public class SaListTest extends BaseCommandLineTest {
         int          exit = cli.execute("--scid=46", "--vcid=2", String.format(TYPE_FMT, type.name()));
         assertEquals(0, exit);
         assertEquals("""
-                     "spi","scid","vcid","tfvn","mapid","sa_state","st","ekid","akid","type"
-                     "3","46","2","0","0","3","AUTHENTICATED_ENCRYPTION","130","","%s"
+                     "spi","scid","vcid","tfvn","mapid","sa_state","st","ecs","ekid","acs","akid","type"
+                     "3","46","2","0","0","3","AUTHENTICATED_ENCRYPTION","0x01","130","0x00","","%s"
                      """.formatted(type.name()), w.toString());
     }
 
@@ -117,7 +117,7 @@ public class SaListTest extends BaseCommandLineTest {
         CommandLine  cli  = getCmd(new SaList(), true, out, null);
         int          exit = cli.execute("--vcid=99", String.format(TYPE_FMT, type.name()));
         assertEquals(0, exit);
-        assertEquals("\"spi\",\"scid\",\"vcid\",\"tfvn\",\"mapid\",\"sa_state\",\"st\",\"ekid\",\"akid\"," +
+        assertEquals("\"spi\",\"scid\",\"vcid\",\"tfvn\",\"mapid\",\"sa_state\",\"st\",\"ecs\",\"ekid\",\"acs\",\"akid\"," +
                 "\"type\"\n", w.toString());
     }
 
@@ -135,8 +135,8 @@ public class SaListTest extends BaseCommandLineTest {
         int          exit = cli.execute("--spi=2", "--scid=46", String.format(TYPE_FMT, type.name()));
         assertEquals(0, exit);
         assertEquals("""
-                     "spi","scid","vcid","tfvn","mapid","sa_state","st","ekid","akid","type"
-                     "2","46","1","0","0","3","AUTHENTICATED_ENCRYPTION","130","","%s"
+                     "spi","scid","vcid","tfvn","mapid","sa_state","st","ecs","ekid","acs","akid","type"
+                     "2","46","1","0","0","3","AUTHENTICATED_ENCRYPTION","0x01","130","0x00","","%s"
                      """.formatted(type.name()), w.toString());
     }
 
@@ -155,12 +155,12 @@ public class SaListTest extends BaseCommandLineTest {
         int         exit = cli.execute("--active", String.format(TYPE_FMT, type.name()));
         assertEquals(0, exit);
         assertEquals("""
-                     "spi","scid","vcid","tfvn","mapid","sa_state","st","ekid","akid","type"
-                     "1","46","0","0","0","3","AUTHENTICATED_ENCRYPTION","130","","%s"
-                     "2","46","1","0","0","3","AUTHENTICATED_ENCRYPTION","130","","%s"
-                     "3","46","2","0","0","3","AUTHENTICATED_ENCRYPTION","130","","%s"
-                     "4","46","3","0","0","3","AUTHENTICATION","130","","%s"
-                     "5","46","7","0","0","3","AUTHENTICATION","","130","%s"
+                     "spi","scid","vcid","tfvn","mapid","sa_state","st","ecs","ekid","acs","akid","type"
+                     "1","46","0","0","0","3","AUTHENTICATED_ENCRYPTION","0x01","130","0x00","","%s"
+                     "2","46","1","0","0","3","AUTHENTICATED_ENCRYPTION","0x01","130","0x00","","%s"
+                     "3","46","2","0","0","3","AUTHENTICATED_ENCRYPTION","0x01","130","0x00","","%s"
+                     "4","46","3","0","0","3","AUTHENTICATION","0x01","130","0x00","","%s"
+                     "5","46","7","0","0","3","AUTHENTICATION","0x00","","0x01","130","%s"
                      """.formatted(type.name(), type.name(), type.name(), type.name(), type.name()), w.toString());
     }
 
@@ -179,8 +179,8 @@ public class SaListTest extends BaseCommandLineTest {
         int         exit = cli.execute("--inactive", String.format(TYPE_FMT, type.name()));
         assertEquals(0, exit);
         assertEquals("""
-                     "spi","scid","vcid","tfvn","mapid","sa_state","st","ekid","akid","type"
-                     "6","46","0","0","0","1","PLAINTEXT","","","%s"
+                     "spi","scid","vcid","tfvn","mapid","sa_state","st","ecs","ekid","acs","akid","type"
+                     "6","46","0","0","0","1","PLAINTEXT","0x01","","0x00","","%s"
                      """.formatted(type.name()), w.toString());
     }
 
@@ -214,12 +214,12 @@ public class SaListTest extends BaseCommandLineTest {
         int          exit = cli.execute(String.format(TYPE_FMT, type.name()));
         assertEquals(0, exit);
         assertEquals("""
-                     "spi","scid","vcid","tfvn","mapid","sa_state","st","ekid","akid","type"
-                     "1","46","0","0","0","3","AUTHENTICATED_ENCRYPTION","130","","%s"
-                     "2","46","1","0","0","3","AUTHENTICATED_ENCRYPTION","130","","%s"
-                     "3","46","2","0","0","3","AUTHENTICATED_ENCRYPTION","130","","%s"
-                     "4","46","3","0","0","3","AUTHENTICATION","130","","%s"
-                     "5","46","7","0","0","3","AUTHENTICATION","","130","%s"
+                     "spi","scid","vcid","tfvn","mapid","sa_state","st","ecs","ekid","acs","akid","type"
+                     "1","46","0","0","0","3","AUTHENTICATED_ENCRYPTION","0x01","130","0x00","","%s"
+                     "2","46","1","0","0","3","AUTHENTICATED_ENCRYPTION","0x01","130","0x00","","%s"
+                     "3","46","2","0","0","3","AUTHENTICATED_ENCRYPTION","0x01","130","0x00","","%s"
+                     "4","46","3","0","0","3","AUTHENTICATION","0x01","130","0x00","","%s"
+                     "5","46","7","0","0","3","AUTHENTICATION","0x00","","0x01","130","%s"
                      """.formatted(type.name(), type.name(), type.name(), type.name(), type.name()), w.toString());
     }
 

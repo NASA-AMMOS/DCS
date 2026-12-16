@@ -1,5 +1,6 @@
+## @vtlvariable name="Utilities" type="gov.nasa.jpl.ammos.asec.kmc.format.Utilities" ##
 ## @vtlvariable name="saList" type="java.util.ArrayList<gov.nasa.jpl.ammos.asec.kmc.api.sa.SecAssn>" ##
-"spi","scid","vcid","tfvn","mapid","sa_state","st","ekid","akid","type"
+"spi","scid","vcid","tfvn","mapid","sa_state","st","ecs","ekid","acs","akid","type"
 #foreach($sa in $saList)
-"$!sa.getSpi()","$!sa.getScid()","$!sa.getVcid()","$!sa.getTfvn()","$!sa.getMapid()","$!sa.getSaState()","$!sa.getServiceType()","$!sa.getEkid()","$!sa.getAkid()","$!sa.getType().name()"
+"$!sa.getSpi()","$!sa.getScid()","$!sa.getVcid()","$!sa.getTfvn()","$!sa.getMapid()","$!sa.getSaState()","$!sa.getServiceType()","$Utilities.getHex($!sa.getEcs())","$!sa.getEkid()","$Utilities.getHex($!sa.getAcs())","$!sa.getAkid()","$!sa.getType().name()"
 #end

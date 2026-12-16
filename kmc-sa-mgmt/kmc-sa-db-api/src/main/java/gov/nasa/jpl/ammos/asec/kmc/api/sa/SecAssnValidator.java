@@ -324,7 +324,12 @@ public class SecAssnValidator {
      */
     public static ServiceType checkSt(String st) throws KmcException {
         if (st != null) {
-            ServiceType t = ServiceType.valueOf(st);
+            ServiceType t;
+            try {
+                t = ServiceType.valueOf(st.trim().toUpperCase());
+            } catch (IllegalArgumentException e) {
+                t = ServiceType.UNKNOWN;
+            }
             if (t == ServiceType.UNKNOWN) {
                 throwEx(String.format("Invalid value '%s' for service type, value must be either between 0 and 3 " +
                         "inclusive, or one of 'PLAINTEXT', 'ENCRYPTION', 'AUTHENTICATION', or " +

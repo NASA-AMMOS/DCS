@@ -144,7 +144,10 @@ public class SaCsvInput {
             LOG.warn("Encountered an error while attempting to parse 'service type' as short, " +
                     "will attempt to parse value as text: {}", Utilities.sanitizeForLog(e.getMessage()));
             try {
-                st = ServiceType.valueOf(rec.get("st"));
+                st = ServiceType.valueOf(rec.get("st").trim().toUpperCase());
+                if (st == ServiceType.UNKNOWN) {
+                    throw new KmcException("Unable to evaluate provided service type");
+                }
             } catch (Exception e1) {
                 throw new KmcException("Unable to evaluate provided service type");
             }
