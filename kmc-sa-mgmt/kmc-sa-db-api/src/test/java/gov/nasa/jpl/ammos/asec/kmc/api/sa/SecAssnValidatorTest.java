@@ -4,6 +4,8 @@ import gov.nasa.jpl.ammos.asec.kmc.api.ex.KmcException;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class SecAssnValidatorTest {
@@ -187,5 +189,19 @@ public class SecAssnValidatorTest {
     public void validateRejectsOutOfRangeScid() {
         ISecAssn aos = new SecAssnAos(new SpiScid(1, (short) 256));
         assertThrows(KmcException.class, () -> SecAssnValidator.validate(aos));
+    }
+
+    @Test
+    public void testCheckStString() throws KmcException {
+        assertEquals(ServiceType.AUTHENTICATION, SecAssnValidator.checkSt("AUTHENTICATION"));
+        assertEquals(ServiceType.AUTHENTICATED_ENCRYPTION, SecAssnValidator.checkSt(" authenticated_encryption "));
+        assertEquals(ServiceType.PLAINTEXT, SecAssnValidator.checkSt("Plaintext"));
+        assertNull(SecAssnValidator.checkSt((String) null));
+    }
+
+    @Test
+    public void testCheckStStringInvalid() {
+        assertThrows(KmcException.class, () -> SecAssnValidator.checkSt("BOGUS"));
+        assertThrows(KmcException.class, () -> SecAssnValidator.checkSt("UNKNOWN"));
     }
 }
