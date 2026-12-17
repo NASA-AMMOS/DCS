@@ -1,7 +1,5 @@
 FROM rockylinux:9@sha256:03303863808e9cd79f0c58c833db3e5f9cde9f2abe16804a267b05dc54af86e4
 
-LABEL org.opencontainers.image.source=https://github.com/NASA-AMMOS/DCS
-
 ENV TZ=UTC
 
 ARG LIBGCRYPT_VERSION=1.10.4
