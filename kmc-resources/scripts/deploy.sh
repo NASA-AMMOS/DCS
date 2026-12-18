@@ -690,7 +690,7 @@ if [ $DEPLOY_KMC_CRYPTO_SERVICE -eq 1 ]; then
   if [ -d "${INST_SYSCONFIG_PATH}" ]; then
     /bin/install -m 0640 -g "${INST_CRYPTOGRP_GID}" -o "${INST_CFGUSR_UID}" "${DIST}/kmc-resources/crypto-service/kmc-crypto-service.sysconfig" "${INST_SYSCONFIG_PATH}/kmc-crypto-service"
     echo "${INST_SYSCONFIG_PATH}/kmc-crypto-service" >> "${INST_CFGPATH}/install_manifest.txt"
-    /bin/sed -i -e "s|__LOGPATH__|${CRYPTOSVC_LOGPATH}|g" -e "s|__LIBPATH__|${LIBPATH}|g" -e "s|__CRYPTOUSR__|${CRYPTOUSR_NAME}|g" -e "s|__CRYPTOGRP__|${CRYPTOGRP_NAME}|g" "${INST_SYSCONFIG_PATH}/kmc-crypto-service"
+    /bin/sed -i -e "s|__JAVA_HOME__|${JAVA_HOME}|g" -e "s|__LOGPATH__|${CRYPTOSVC_LOGPATH}|g" -e "s|__LIBPATH__|${LIBPATH}|g" -e "s|__CRYPTOUSR__|${CRYPTOUSR_NAME}|g" -e "s|__CRYPTOGRP__|${CRYPTOGRP_NAME}|g" "${INST_SYSCONFIG_PATH}/kmc-crypto-service"
   fi
 
   if [ ${SYSTEMD} -eq 1 ]; then
@@ -742,7 +742,7 @@ if [ $DEPLOY_KMC_SDLS_SERVICE -eq 1 ]; then
   if [ -d "${INST_SYSCONFIG_PATH}" ]; then
     /bin/install -m 0640 -g "${INST_CRYPTOGRP_GID}" -o "${INST_CFGUSR_UID}" "${DIST}/kmc-resources/sdls-service/kmc-sdls-service.sysconfig" "${INST_SYSCONFIG_PATH}/kmc-sdls-service"
     echo "${INST_SYSCONFIG_PATH}/kmc-sdls-service" >> "${INST_CFGPATH}/install_manifest.txt"
-    /bin/sed -i -e "s|__LOGPATH__|${SDLSSVC_LOGPATH}|g" -e "s|__LIBPATH__|${LIBPATH}|g" -e "s|__CFGPATH__|${SDLSSVC_CFGPATH}|g" -e "s|__CRYPTOUSR__|${CRYPTOUSR_NAME}|g" -e "s|__CRYPTOGRP__|${CRYPTOGRP_NAME}|g" "${INST_SYSCONFIG_PATH}/kmc-sdls-service"
+    /bin/sed -i -e "s|__JAVA_HOME__|${JAVA_HOME}|g" -e "s|__LOGPATH__|${SDLSSVC_LOGPATH}|g" -e "s|__LIBPATH__|${LIBPATH}|g" -e "s|__CFGPATH__|${SDLSSVC_CFGPATH}|g" -e "s|__CRYPTOUSR__|${CRYPTOUSR_NAME}|g" -e "s|__CRYPTOGRP__|${CRYPTOGRP_NAME}|g" "${INST_SYSCONFIG_PATH}/kmc-sdls-service"
   fi
 
   if [ ${SYSTEMD} -eq 1 ]; then
@@ -794,7 +794,7 @@ if [ $DEPLOY_KMC_SA_MGMT_SERVICE -eq 1 ]; then
   if [ -d "${INST_SYSCONFIG_PATH}" ]; then
     /bin/install -m 0640 -g "${INST_CRYPTOGRP_GID}" -o "${INST_CFGUSR_UID}" "${DIST}/kmc-resources/sa-mgmt-service/kmc-sa-mgmt-service.sysconfig" "${INST_SYSCONFIG_PATH}/kmc-sa-mgmt-service"
     echo "${INST_SYSCONFIG_PATH}/kmc-sa-mgmt-service" >> "${INST_CFGPATH}/install_manifest.txt"
-    /bin/sed -i -e "s|__LOGPATH__|${SAMGMTSVC_LOGPATH}|g" -e "s|__LIBPATH__|${LIBPATH}|g" -e "s|__CFGPATH__|${SAMGMTSVC_CFGPATH}|g" -e "s|__CRYPTOUSR__|${CRYPTOUSR_NAME}|g" -e "s|__CRYPTOGRP__|${CRYPTOGRP_NAME}|g" "${INST_SYSCONFIG_PATH}/kmc-sa-mgmt-service"
+    /bin/sed -i -e "s|__JAVA_HOME__|${JAVA_HOME}|g" -e "s|__LOGPATH__|${SAMGMTSVC_LOGPATH}|g" -e "s|__LIBPATH__|${LIBPATH}|g" -e "s|__CFGPATH__|${SAMGMTSVC_CFGPATH}|g" -e "s|__CRYPTOUSR__|${CRYPTOUSR_NAME}|g" -e "s|__CRYPTOGRP__|${CRYPTOGRP_NAME}|g" "${INST_SYSCONFIG_PATH}/kmc-sa-mgmt-service"
   fi
 
   if [ ${SYSTEMD} -eq 1 ]; then

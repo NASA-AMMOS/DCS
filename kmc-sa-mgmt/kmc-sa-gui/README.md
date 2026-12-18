@@ -7,7 +7,7 @@ Provides a Web GUI for managing the Security Association Database (SADB) for com
 
 ## Requirements
 
-- Java 17
+- Java 21
 
 ## Deployment
 

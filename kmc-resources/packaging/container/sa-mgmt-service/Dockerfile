@@ -20,7 +20,7 @@ LABEL architecture="x86_64"  \
 
 # Software Install
 RUN /bin/dnf -y upgrade
-RUN /bin/dnf -y install --allowerasing --skip-broken java-17-openjdk-headless apr mariadb-connector-c openssl net-tools bind-utils iputils curl procps-ng mariadb
+RUN /bin/dnf -y install --allowerasing --skip-broken java-21-openjdk-headless apr mariadb-connector-c openssl net-tools bind-utils iputils curl procps-ng mariadb
 COPY kmcroot/opt /opt/
 COPY bin/*.sh /opt/ammos/kmc/services/sa-mgmt/bin/
 RUN /opt/ammos/kmc/lib/deploy/finish_deploy.sh --sa-mgmt-service

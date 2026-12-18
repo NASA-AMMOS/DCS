@@ -42,7 +42,7 @@ yarn e2e
 (`e2e/start-server.sh`, port 18447), and drives the built GUI in headless Chromium. Each test resets the SADB and
 seeds what it needs through the REST API. The suite is not part of the Maven build or CI.
 
-- Needs Maven and JDK 17, as for the backend build. The first start installs the current `kmc-sa-db-api` and
+- Needs Maven and JDK 21, as for the backend build. The first start installs the current `kmc-sa-db-api` and
   `kmc-sa-db-lib` into `~/.m2` so the backend matches the working tree.
 - To iterate faster, keep the backend running in another terminal with `yarn e2e:server`; `yarn e2e` then reuses it.
   Set `E2E_SKIP_INSTALL=1` to skip the `~/.m2` install when only frontend code changed. The server serves `dist/`,
