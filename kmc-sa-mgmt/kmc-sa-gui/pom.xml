@@ -1,16 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ Copyright 2022, by the California Institute of Technology.
-  ~ ALL RIGHTS RESERVED. United States Government Sponsorship acknowledged.
-  ~ Any commercial use must be negotiated with the Office of Technology
-  ~ Transfer at the California Institute of Technology.
-  ~
-  ~ This software may be subject to U.S. export control laws. By accepting
-  ~ this software, the user agrees to comply with all applicable U.S.
-  ~ export laws and regulations. User has the responsibility to obtain
-  ~ export licenses, or other export authority as may be required before
-  ~ exporting such information to foreign countries or providing access to
-  ~ foreign persons.
+ ~ Copyright (c) 2014-2026 California Institute of Technology (“Caltech”). U.S. Government sponsorship acknowledged.
+ ~
+ ~ All rights reserved.
+ ~
+ ~ Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+ ~
+ ~  • Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+ ~  • Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+ ~  • Neither the name of Caltech nor its operating division, the Jet Propulsion Laboratory, nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+ ~
+ ~ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, 
+ ~ THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS
+ ~ BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE
+ ~ GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, 
+ ~ STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ ~ 
+ ~ Open Source License Approved by Caltech/JPL
+ ~ APACHE LICENSE, VERSION 2.0
+ ~  • Text version: https://www.apache.org/licenses/LICENSE-2.0.txt
+ ~  • SPDX short identifier: Apache-2.0
+ ~  • OSI Approved License: https://opensource.org/licenses/Apache-2.0
   -->
 
 <project xmlns="http://maven.apache.org/POM/4.0.0"
@@ -21,28 +31,28 @@
     <parent>
         <artifactId>kmc-sa-mgmt</artifactId>
         <groupId>gov.nasa.jpl.ammos.kmc</groupId>
-        <version>3.7.0</version>
+        <version>4.0.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
     <groupId>groupId</groupId>
     <artifactId>kmc-sa-gui</artifactId>
-    <name>ASEC KMC SA GUI Server and Frontend</name>
-    <version>3.7.0</version>
+    <name>DCS SA GUI Server and Frontend</name>
+    <version>4.0.0</version>
     <packaging>jar</packaging>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <frontend-src-dir>${project.basedir}/src/main/frontend</frontend-src-dir>
-        <node.version>v18.3.0</node.version>
-        <yarn.version>v1.22.19</yarn.version>
+        <node.version>v24.11.1</node.version>
+        <yarn.version>v1.22.22</yarn.version>
         <!-- yarn-registry-url is the default Yarn regestry URL used for retreving packages.  -->
         <!-- Allows for use of a local repo to force cacheing, preservation of dependenices, or use of alterntate dependencies.  -->
         <!-- Consider setting the property yarn-registry-url in an active profile your maven settings.xml if you would rather not modify this file. -->
         <!-- When set to empty, Yarn ignores this option and uses system defaults  -->
         <yarn-registry-url></yarn-registry-url>
-        
-        <frontend-maven-plugin.version>1.12.1</frontend-maven-plugin.version>
+
+        <frontend-maven-plugin.version>1.15.1</frontend-maven-plugin.version>
         <final.name>kmc-sa-mgmt</final.name>
         <app.profiles>mTLS</app.profiles>
         <spring.profiles.active>${app.profiles}</spring.profiles.active>
@@ -56,14 +66,14 @@
         <DEFAULT_TOMCAT_PREFIX>${DEFAULT_PREFIX}</DEFAULT_TOMCAT_PREFIX>
         <DEFAULT_PORT>8447</DEFAULT_PORT>
         <DEFAULT_ALLOWED_CIPHERS>
-        TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,\
-        TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,\
-        TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384,\
-        TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256,\
-        TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,\
-        TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,\
-        TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384,\
-        TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256
+            TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,\
+            TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,\
+            TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384,\
+            TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256,\
+            TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,\
+            TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,\
+            TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384,\
+            TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256
         </DEFAULT_ALLOWED_CIPHERS>
         <DEFAULT_KEYSTORE>/etc/pki/tls/private/ammos-server-keystore.bcfks</DEFAULT_KEYSTORE>
         <DEFAULT_KEYSTORE_PASSWORD>changeit</DEFAULT_KEYSTORE_PASSWORD>
@@ -75,7 +85,7 @@
         <DEFAULT_TRUSTSTORE_TYPE>JKS</DEFAULT_TRUSTSTORE_TYPE>
         <DEFAULT_CLIENT_AUTH>NEED</DEFAULT_CLIENT_AUTH>
         <DEFAULT_ENABLED_PROTOCOLS>TLSv1.2</DEFAULT_ENABLED_PROTOCOLS>
-        </properties>
+    </properties>
 
     <profiles>
         <profile>
@@ -91,6 +101,41 @@
                 <DEFAULT_LOGPATH>${DEFAULT_PREFIX}/log</DEFAULT_LOGPATH>
                 <DEFAULT_KEYSTORE>${DEFAULT_LIBPATH}/</DEFAULT_KEYSTORE>
             </properties>
+        </profile>
+        <profile>
+            <id>no-frontend</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>com.github.eirslett</groupId>
+                        <artifactId>frontend-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>install-frontend-tools</id>
+                                <phase>none</phase>
+                            </execution>
+                            <execution>
+                                <id>yarn-install</id>
+                                <phase>none</phase>
+                            </execution>
+                            <execution>
+                                <id>build-frontend</id>
+                                <phase>none</phase>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-resources-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>copy-frontend</id>
+                                <phase>none</phase>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
         </profile>
     </profiles>
 
@@ -114,7 +159,7 @@
                     <goal>clean</goal>
                     <filesets>
                         <fileset>
-                            <directory>${project.basedir}/src/main/frontend/build</directory>
+                            <directory>${project.basedir}/src/main/frontend/dist</directory>
                         </fileset>
                     </filesets>
                 </configuration>
@@ -134,8 +179,9 @@
                     <profiles>${app.profiles}</profiles>
                     <mainClass>gov.nasa.jpl.ammos.asec.kmc.saserver.app.KmcSaMgmt</mainClass>
                     <layout>ZIP</layout>
+                    <loaderImplementation>CLASSIC</loaderImplementation>
                 </configuration>
-                    <executions>
+                <executions>
                     <execution>
                         <goals>
                             <goal>repackage</goal>
@@ -150,8 +196,8 @@
                 <configuration>
                     <nodeVersion>${node.version}</nodeVersion>
                     <yarnVersion>${yarn.version}</yarnVersion>
-                    <workingDirectory>${frontend-src-dir}</workingDirectory>
-                    <srcdir>${frontend-src-dir}</srcdir>
+                    <workingDirectory>src/main/frontend</workingDirectory>
+                    <srcdir>src/main/frontend</srcdir>
                     <installDirectory>target</installDirectory>
                     <environmentVariables>
                         <YARN_REGISTRY>${yarn-registry-url}
@@ -200,13 +246,13 @@
                             <outputDirectory>${project.build.outputDirectory}/static</outputDirectory>
                             <resources>
                                 <resource>
-                                    <directory>${project.basedir}/src/main/frontend/build</directory>
+                                    <directory>${project.basedir}/src/main/frontend/dist</directory>
                                 </resource>
                             </resources>
                             <delimiters>
-		                    	<delimiter>@</delimiter>
-	                    	</delimiters>
-	                    	<useDefaultDelimiters>false</useDefaultDelimiters>
+                                <delimiter>@</delimiter>
+                            </delimiters>
+                            <useDefaultDelimiters>false</useDefaultDelimiters>
                         </configuration>
                     </execution>
                 </executions>
@@ -236,22 +282,6 @@
                     </execution>
                 </executions>
             </plugin>
-        <!--     <plugin>
-
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-jar-plugin</artifactId>
-                <version>3.1.0</version>
-                <configuration>
-                    <archive>
-                    <manifest>
-                        <addClasspath>true</addClasspath>
-                        <classpathPrefix>lib/</classpathPrefix>
-                        <mainClass>gov.nasa.jpl.ammos.asec.kmc.saserver.app.KmcSaMgmt</mainClass>
-                    </manifest>
-                    </archive>
-                </configuration>
-            </plugin> -->
-            
         </plugins>
     </build>
 
@@ -276,16 +306,11 @@
                     <groupId>org.springframework.boot</groupId>
                     <artifactId>spring-boot-starter-logging</artifactId>
                 </exclusion>
-             <!--    <exclusion>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-tomcat</artifactId>
-                </exclusion> -->
             </exclusions>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-tomcat</artifactId>
-            <!-- <scope>provided</scope> -->
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -299,26 +324,22 @@
         <dependency>
             <groupId>jakarta.servlet</groupId>
             <artifactId>jakarta.servlet-api</artifactId>
-            <version>6.0.0</version>
             <scope>provided</scope>
         </dependency>
         <!-- KMC Dependencies -->
         <dependency>
             <groupId>gov.nasa.jpl.ammos.kmc</groupId>
             <artifactId>kmc-sa-db-lib</artifactId>
-            <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>gov.nasa.jpl.ammos.kmc</groupId>
             <artifactId>kmc-sa-db-lib</artifactId>
-            <version>${project.version}</version>
             <classifier>tests</classifier>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>gov.nasa.jpl.ammos.kmc</groupId>
             <artifactId>kmc-sa-db-api</artifactId>
-            <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>junit</groupId>

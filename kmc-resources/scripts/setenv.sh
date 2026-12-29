@@ -1,4 +1,4 @@
-VERSION=3.7.0
+VERSION=4.0.0
 
 # Deployment Settings
 CRYPTO_SERVICE_FQDN="crypto.example.com"
@@ -67,8 +67,8 @@ KMC_SAMGMT_SERVICE_PORT=8447
   CFGUSR_NAME="mgsscm"
   CFGUSR_UID=59105
   CFGUSR_HOME="${PREFIX}"
-  CFGUSR_SHELL="/sbin/nologin"
-  CFGUSR_COMMENT="KMC Configuration User"
+  CFGUSR_SHELL="/bin/bash"
+  CFGUSR_COMMENT="KMC_Configuration_User"
 
   # Users Group - for CLI logging
   USERSGRP_NAME="users"
@@ -96,7 +96,7 @@ CONTAINER_EXEC="/bin/podman"
 
 # Do not edit settings below -- needed for build steps
 pushd $(dirname "$0") >/dev/null 2>&1
-if [ -r /bin/git ]; then
+if [ -x /usr/bin/git ]; then
   ROOT=$(git rev-parse --show-toplevel)
   DIST=$ROOT
   BUILD_DIR=$DIST/build$BUILD/build

@@ -6,13 +6,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
 
-import javax.servlet.ServletConfig;
-import javax.servlet.ServletException;
-import javax.servlet.ServletOutputStream;
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.ServletConfig;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletOutputStream;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,7 +26,6 @@ import gov.nasa.jpl.ammos.kmc.crypto.KmcCryptoException.KmcCryptoErrorCode;
 import gov.nasa.jpl.ammos.kmc.crypto.KmcCryptoManager;
 import gov.nasa.jpl.ammos.kmc.crypto.KmcCryptoManagerException;
 import gov.nasa.jpl.ammos.kmc.crypto.KmcCryptoManagerException.KmcCryptoManagerErrorCode;
-import gov.nasa.jpl.ammos.kmc.crypto.client.CryptoServiceClient;
 import gov.nasa.jpl.ammos.kmc.crypto.library.KmcKeyServiceClient;
 import gov.nasa.jpl.ammos.kmc.crypto.model.CryptoServiceResponse;
 import gov.nasa.jpl.ammos.kmc.crypto.model.EncryptServiceResponse;
@@ -46,9 +45,9 @@ public class EncryptService extends HttpServlet {
     private static final Logger logger = LoggerFactory.getLogger(EncryptService.class);
     private static final Logger audit = LoggerFactory.getLogger("AUDIT");
 
-    private final Gson gson = new GsonBuilder().disableHtmlEscaping().create();
+    private static final Gson gson = new GsonBuilder().disableHtmlEscaping().create();
 
-    private final int maxBytes = CryptoServiceClient.MAX_CRYPTO_SERVICE_BYTES;
+    private static final int maxBytes = KmcCryptoServiceConfiguration.MAX_CRYPTO_SERVICE_BYTES;
     private static final int AES_BLOCK_SIZE = 16;  // AES block size in bytes
     private String kmcHome;
 
@@ -65,7 +64,7 @@ public class EncryptService extends HttpServlet {
     /*
      * Post URI: /encrypt?keyRef=string&transformation=string&iv=base64&encryptOffset=int&macLength=int
      *
-     * @see javax.servlet.http.HttpServlet#doPost(javax.servlet.http.HttpServletRequest, javax.servlet.http.HttpServletResponse)
+     * @see jakarta.servlet.http.HttpServlet#doPost(jakarta.servlet.http.HttpServletRequest, jakarta.servlet.http.HttpServletResponse)
      */
     @Override
     protected final void doPost(final HttpServletRequest request, final HttpServletResponse response)
@@ -177,7 +176,6 @@ public class EncryptService extends HttpServlet {
 
         Encrypter encrypter;
         try {
-            cryptoManager.setUseCryptoService("false");
             encrypter = cryptoManager.createEncrypter(keyRef);
         } catch (KmcCryptoManagerException e) {
             String msg = "EncryptService: ";
